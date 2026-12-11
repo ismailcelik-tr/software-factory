@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Iterator
 
 from factory.board import (
     APPROVED, BUILDING, CLOSED, INBOX, LANES, MERGED, NEEDS_YOU, PROVING, REVIEW, WAITING, Board, now,
@@ -193,7 +195,9 @@ class Factory:
             return self._refuse(n, Refused(f"the line is stopped: {self.board.halted}"))
 
         try:
-            with self.gate.verified(n, card["branch"]):
+            if self.host.unapproved(n, card):
+                raise Refused(self.host.unapproved(n, card), NEEDS_YOU)
+            with self._handing_over(n, card), self.gate.verified(n, card["branch"]):
                 pass
         except Refused as error:
             return self._refuse(n, error)
@@ -248,7 +252,7 @@ class Factory:
                 raise Refused(reason)
 
             self.host.refresh()
-            with self.gate.verified(n, card["branch"]) as (tree, evidence):
+            with self._handing_over(n, card), self.gate.verified(n, card["branch"]) as (tree, evidence):
                 record = self.record(card, evidence)
                 self.host.publish(n, card, head, record)
                 sha = self.host.merge(n, card, tree, f"{self._title(card)} (#{n})\n\n{record}", head)
@@ -319,6 +323,20 @@ class Factory:
             self.board.move(n, error.lane, note=str(error).splitlines()[0])
         self.board.save()
         return Outcome(False, str(error))
+
+    @contextmanager
+    def _handing_over(self, n: int, card: dict) -> Iterator[None]:
+        try:
+            yield
+        except Refused as error:
+            hand_over = getattr(self.host, "hand_over", None)
+            if error.lane == NEEDS_YOU and hand_over:
+                try:
+                    url = hand_over(n, card, str(error))
+                    raise Refused(f"{error}\nOpen for you: {url}", NEEDS_YOU) from error
+                except CommandError:
+                    pass
+            raise
 
     def _drop(self, tree: Path, branch: str) -> None:
         if tree.exists():
