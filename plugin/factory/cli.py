@@ -117,7 +117,7 @@ def cmd_show(args) -> int:
     factory = Factory.open()
     card = factory.card(args.n)
     issue = factory.host.issue(args.n) or {}
-    _print_json({**card, "body": issue.get("body", "")})
+    _print_json({**card, "body": issue.get("body", ""), "base_ref": factory.host.base_ref})
     return EXIT_OK
 
 

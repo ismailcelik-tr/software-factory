@@ -1,0 +1,12 @@
+{
+  "name": "factory",
+  "displayName": "Software Factory",
+  "version": "0.1.0",
+  "description": "A software factory for your own repository: triage issues, prove bugs, build, review with three reviewers, and merge on its own when every deterministic check passes.",
+  "author": { "name": "İsmail Çelik", "url": "https://github.com/ismailcelik-tr" },
+  "homepage": "https://github.com/ismailcelik-tr/claude-code-software-factory",
+  "repository": "https://github.com/ismailcelik-tr/claude-code-software-factory",
+  "license": "MIT",
+  "keywords": ["software-factory", "triage", "code-review", "auto-merge", "agents"],
+  "engines": { "claude-code": ">=2.1.287" }
+}

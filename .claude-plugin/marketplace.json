@@ -1,0 +1,12 @@
+{
+  "name": "software-factory",
+  "owner": { "name": "İsmail Çelik", "url": "https://github.com/ismailcelik-tr" },
+  "description": "Claude Code Software Factory",
+  "plugins": [
+    {
+      "name": "factory",
+      "source": "./plugin",
+      "description": "Triage issues, prove bugs, build, review and auto-merge behind deterministic checks."
+    }
+  ]
+}
