@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""PreToolUse guard: keeps each role to its own commands in a factory project.
+"""Guard hooks for a factory project.
+
+PreToolUse: keeps each role to its own commands.
+SubagentStop (argument "stop"): a reviewer may not stop before recording its verdict.
 
 A seatbelt, not a vault: it reads command text, so a determined rewrite can
 get past it. The merge gate in cc-factory does not rely on it.
@@ -13,6 +16,8 @@ import sys
 from pathlib import Path
 
 CONFIG = Path(".factory") / "config.json"
+BOARD = Path(".factory") / "board.json"
+REVIEW_LANE = "review"
 FACTORY_AGENT = "factory:"
 REVIEWER = "factory:review-"
 FILE_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
@@ -63,6 +68,33 @@ def decide(tool: str, tool_input: dict, agent: str | None, base: str = "main") -
     return None
 
 
+def unrecorded(board: dict, lens: str) -> list[int]:
+    """Cards waiting for review whose latest change has no verdict from this lens."""
+    missing = []
+    for card in board.get("cards", {}).values():
+        last = (card.get("rounds") or [{}])[-1]
+        if card.get("lane") != REVIEW_LANE or not last.get("fast"):
+            continue
+        if card.get("reviews", {}).get(lens, {}).get("sha") != last.get("head"):
+            missing.append(card["n"])
+    return sorted(missing)
+
+
+def _stop(event: dict, project: Path) -> dict | None:
+    agent = event.get("agent_type") or ""
+    if not agent.startswith(REVIEWER) or event.get("stop_hook_active"):
+        return None
+    lens = agent[len(REVIEWER):]
+    missing = unrecorded(json.loads((project / BOARD).read_text(encoding="utf-8")), lens)
+    if not missing:
+        return None
+    n = missing[0]
+    return {"decision": "block", "reason": (
+        f"Your review of #{n} is not recorded, so it does not count. Run: "
+        f"cc-factory verdict {n} {lens} GREEN --notes - (or CHANGES), with your numbered notes on stdin."
+    )}
+
+
 def _project(cwd: str) -> Path | None:
     here = Path(cwd or ".").resolve()
     for folder in (here, *here.parents):
@@ -81,6 +113,11 @@ def main() -> int:
             base = json.loads((project / CONFIG).read_text(encoding="utf-8")).get("base", "main")
         except ValueError:
             base = "main"
+        if sys.argv[1:] == ["stop"]:
+            block = _stop(event, project)
+            if block:
+                print(json.dumps(block))
+            return 0
         agent = event.get("agent_type") if event.get("agent_id") else None
         found = decide(event.get("tool_name", ""), event.get("tool_input") or {}, agent, base)
     except (OSError, ValueError, AttributeError):

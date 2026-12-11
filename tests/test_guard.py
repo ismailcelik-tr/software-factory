@@ -97,3 +97,45 @@ class TestHook(unittest.TestCase):
 
     def test_bad_input_does_not_crash(self):
         self.assertEqual(self.run_hook({"tool_name": "Bash"})[0], 0)
+
+
+def board(lane="review", reviews=None, fast=True):
+    card = {"n": 2, "lane": lane, "rounds": [{"n": 1, "head": "abc", "fast": fast}], "reviews": reviews or {}}
+    return {"cards": {"2": card}}
+
+
+class TestUnrecordedVerdict(unittest.TestCase):
+    def test_missing_verdict_is_found(self):
+        self.assertEqual(guard.unrecorded(board(), "shape"), [2])
+
+    def test_recorded_on_this_commit_is_fine(self):
+        self.assertEqual(guard.unrecorded(board(reviews={"shape": {"sha": "abc"}}), "shape"), [])
+
+    def test_recorded_on_an_older_commit_is_missing(self):
+        self.assertEqual(guard.unrecorded(board(reviews={"shape": {"sha": "old"}}), "shape"), [2])
+
+    def test_cards_not_waiting_for_review_are_ignored(self):
+        self.assertEqual(guard.unrecorded(board(lane="merged"), "shape"), [])
+        self.assertEqual(guard.unrecorded(board(fast=False), "shape"), [])
+
+
+class TestStopHook(unittest.TestCase):
+    def run_stop(self, payload, data):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / ".factory").mkdir()
+            (Path(tmp) / ".factory/config.json").write_text("{}")
+            (Path(tmp) / ".factory/board.json").write_text(json.dumps(data))
+            done = subprocess.run([sys.executable, str(GUARD), "stop"], text=True, stdout=subprocess.PIPE,
+                                  input=json.dumps({"cwd": tmp, **payload}))
+        return done.stdout
+
+    def test_a_reviewer_cannot_stop_before_recording(self):
+        out = json.loads(self.run_stop({"agent_type": "factory:review-shape"}, board()))
+        self.assertEqual(out["decision"], "block")
+        self.assertIn("cc-factory verdict 2 shape", out["reason"])
+
+    def test_second_stop_is_let_through(self):
+        self.assertEqual(self.run_stop({"agent_type": "factory:review-shape", "stop_hook_active": True}, board()), "")
+
+    def test_other_agents_stop_freely(self):
+        self.assertEqual(self.run_stop({"agent_type": "factory:builder"}, board()), "")
