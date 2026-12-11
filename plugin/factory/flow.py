@@ -141,7 +141,7 @@ class Factory:
     # --- work -------------------------------------------------------------
 
     def start(self, n: int) -> dict:
-        card = self._card(n)
+        card = self.card(n)
         if card["lane"] != APPROVED:
             raise FlowError(f"#{n} is not approved")
         if self.board.halted:
@@ -165,7 +165,7 @@ class Factory:
         return card
 
     def proof(self, n: int, data: dict) -> dict:
-        card = self._card(n)
+        card = self.card(n)
         if card["lane"] != PROVING:
             raise FlowError(f"#{n} is not being reproduced")
         repro = {k: str(data.get(k, "")) for k in ("cmd", "out", "cause")}
@@ -180,7 +180,7 @@ class Factory:
 
     def built(self, n: int, reply: str = "") -> Outcome:
         """The builder is done with a round: run the cheap checks before any reviewer."""
-        card = self._card(n)
+        card = self.card(n)
         if card["lane"] != BUILDING:
             raise FlowError(f"#{n} is not being built")
         tree = Path(card["worktree"])
@@ -208,7 +208,7 @@ class Factory:
         return Outcome(True, f"#{n} passed the fast gate; review it with: {', '.join(self.config.reviewers)}")
 
     def verdict(self, n: int, lens: str, verdict: str, notes: str = "") -> dict:
-        card = self._card(n)
+        card = self.card(n)
         if lens not in self.config.reviewers:
             raise FlowError(f"unknown reviewer {lens!r}: this project uses {', '.join(self.config.reviewers)}")
         if verdict not in (GREEN, CHANGES):
@@ -229,7 +229,7 @@ class Factory:
         return card
 
     def merge(self, n: int) -> Outcome:
-        card = self._card(n)
+        card = self.card(n)
         if self.board.halted:
             return Outcome(False, f"the line is stopped: {self.board.halted}. A person runs /factory:resume.")
         if card["lane"] != REVIEW:
@@ -309,7 +309,7 @@ class Factory:
 
     # --- inside -----------------------------------------------------------
 
-    def _card(self, n: int) -> dict:
+    def card(self, n: int) -> dict:
         if not self.board.has(n):
             raise FlowError(f"#{n} is not on the board")
         return self.board.card(n)
