@@ -1,0 +1,201 @@
+[
+  {
+    "number": 1,
+    "title": "Typo in JOT.md: \"seperate\"",
+    "body": "In JOT.md, the tags section says \"use tags to keep seperate lists\". Should be \"separate\".\n\nHappy to send a PR if that helps.",
+    "labels": [
+      "documentation",
+      "good first issue"
+    ]
+  },
+  {
+    "number": 2,
+    "title": "jot crashes with JSONDecodeError after my laptop died",
+    "body": "### What happened\n\nMy MacBook ran out of battery while I was adding a note. Since then every `jot` command fails:\n\n```\n$ jot list\nTraceback (most recent call last):\n  File \"/opt/homebrew/bin/jot\", line 8, in <module>\n    sys.exit(main())\n  File \".../jot/cli.py\", line 127, in main\n    notes = load_notes(path)\n  File \".../jot/cli.py\", line 40, in load_notes\n    return json.load(fh)\njson.decoder.JSONDecodeError: Unterminated string starting at: line 212 column 13 (char 4410)\n```\n\nThe notes file is cut off in the middle. I can fix it by hand, but jot should not just explode.\n\n### Environment\n\n- macOS 14.6 (Apple silicon)\n- Python 3.12\n- jot 0.3.0",
+    "labels": [
+      "bug"
+    ]
+  },
+  {
+    "number": 3,
+    "title": "Add `jot edit` to change a note's text",
+    "body": "Right now if I make a typo I have to `jot rm` and `jot add` again, and I lose the tags and the date.\n\nSuggestion:\n\n```\njot edit 12 \"call the dentist on Friday\"\n```\n\nMaybe `--tag` / `--untag` too, but the text is the main thing.",
+    "labels": [
+      "enhancement"
+    ]
+  },
+  {
+    "number": 5,
+    "title": "search doesn't find \"Groceries\" when I type groceries",
+    "body": "I have a note `Groceries: eggs, rice`. `jot search groceries` prints nothing. `jot search Groceries` finds it.\n\nI never remember how I capitalized things. Is this intended?",
+    "labels": [
+      "bug"
+    ]
+  },
+  {
+    "number": 7,
+    "title": "Two notes have the same ID after rm",
+    "body": "Repro on a fresh file:\n\n```\n$ jot add a\nadded 1\n$ jot add b\nadded 2\n$ jot add c\nadded 3\n$ jot rm 1\nrm 1\n$ jot add d\nadded 3\n$ jot list\n[ ]   2  2026-09-02 10:01  b\n[ ]   3  2026-09-02 10:01  c\n[ ]   3  2026-09-02 10:02  d\n```\n\nNow `c` and `d` are both 3.\n\nUbuntu 24.04, jot 0.3.1.",
+    "labels": [
+      "bug"
+    ]
+  },
+  {
+    "number": 12,
+    "title": "Expecting value: line 1 column 1 (char 0)",
+    "body": "jot was working yesterday. Today:\n\n```\n$ jot add \"renew passport\"\nTraceback (most recent call last):\n  ...\n  File \"/usr/lib/python3.10/json/decoder.py\", line 355, in raw_decode\n    raise JSONDecodeError(\"Expecting value\", s, err.value) from None\njson.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)\n```\n\nI think I ran `> ~/.jot/notes.json` by accident in a script, so the file is empty. Ubuntu 22.04, jot 0.2.4. Deleting the file fixes it but an empty file should just mean \"no notes\"?",
+    "labels": []
+  },
+  {
+    "number": 17,
+    "title": "Case-insensitive search please",
+    "body": "Most tools I use (grep -i, the browser's find) ignore case by default or have a flag. It would be great if `jot search` matched `Todo`, `TODO` and `todo` the same way. Maybe `--case-sensitive` for people who want the old behaviour.",
+    "labels": [
+      "enhancement"
+    ]
+  },
+  {
+    "number": 19,
+    "title": "`jot done 4` marked the wrong note",
+    "body": "I deleted a couple of old notes last week, and today `jot done 4` marked \"pay rent\" as done instead of \"email Priya\". Both of them show `4` in `jot list`. Not sure how two notes got the same number.\n\nmacOS 14, jot 0.3.1, installed with pipx.",
+    "labels": [
+      "bug"
+    ]
+  },
+  {
+    "number": 22,
+    "title": "Due dates and reminders",
+    "body": "Idea: `jot add \"file taxes\" --due 2027-04-15` and `jot list --due` to sort by due date. Reminders are probably out of scope for a CLI, but due dates would already help.",
+    "labels": [
+      "enhancement"
+    ]
+  },
+  {
+    "number": 35,
+    "title": "Run the tests in GitHub Actions",
+    "body": "There are unit tests but nothing runs them on pull requests. A small workflow running `python -m unittest discover -s tests` on Linux, macOS and Windows with a couple of Python versions would catch regressions.",
+    "labels": [
+      "enhancement",
+      "good first issue"
+    ]
+  },
+  {
+    "number": 40,
+    "title": "Tags are broken",
+    "body": "The tag thing is broken since the update. Please fix asap, I use tags for everything.",
+    "labels": []
+  },
+  {
+    "number": 41,
+    "title": "Say \"no notes yet\" when the list is empty",
+    "body": "On a fresh install `jot list` prints nothing at all, so I wasn't sure it worked. A short `no notes yet` line when there is nothing to show would help new users. Only `main()` in `jot/cli.py` needs to change.",
+    "labels": []
+  },
+  {
+    "number": 47,
+    "title": "Send anonymous usage stats so you know which commands people use",
+    "body": "It would help you decide what to build next if jot sent a small anonymous ping to a server each time a command runs (command name, OS, version). Could be on by default with an opt-out flag.",
+    "labels": []
+  },
+  {
+    "number": 48,
+    "title": "Encrypt the notes file with a password",
+    "body": "My notes have work stuff in them and notes.json is plain text. Could jot ask for a password and keep the file encrypted on disk? I'd type the password once per session.",
+    "labels": []
+  },
+  {
+    "number": 49,
+    "title": "KeyError: 'tags' after I edited notes.json by hand",
+    "body": "I added a note by editing `~/.jot/notes.json` directly. I copied the first note but left out `tags` because this one has none. Now `jot list` prints the first note and then dies:\n\n```\n$ jot list\n[ ]   1  2026-10-18 21:40  call the plumber\nTraceback (most recent call last):\n  ...\n  File \".../jot/cli.py\", line 92, in format_note\n    tags = \" \".join(f\"#{t}\" for t in note[\"tags\"])\nKeyError: 'tags'\n```\n\nAdding `\"tags\": []` by hand fixes it. Shouldn't a missing `tags` just mean no tags? Probably the same for `done`.\n\nDebian 12, Python 3.11, jot 0.3.1",
+    "labels": [
+      "bug"
+    ]
+  },
+  {
+    "number": 50,
+    "title": "`jot undone` to reopen a note",
+    "body": "I fat-fingered `jot done 12` instead of `jot done 21`. The only way back is editing the JSON.\n\nCould we get `jot undone 12` (or `jot done --undo 12`)?",
+    "labels": [
+      "enhancement"
+    ]
+  },
+  {
+    "number": 55,
+    "title": "JOT_FILE with ~ creates a folder literally named ~",
+    "body": "I set `JOT_FILE` in a `.env` file that a tool loads for me, so there is no shell expansion:\n\n```\nJOT_FILE=~/jot-notes.json\n```\n\njot doesn't complain. It writes to a folder called `~` inside whatever directory I'm in:\n\n```\n$ cd ~/projects/site\n$ jot add \"pick up keys\"\nadded 1\n$ find . -name jot-notes.json\n./~/jot-notes.json\n```\n\nSo every project folder gets its own `~` folder with different notes. And a folder named `~` is an accident waiting to happen 😬\n\nCould jot call `expanduser()` on the path?\n\nmacOS 14, jot 0.3.1",
+    "labels": [
+      "bug"
+    ]
+  },
+  {
+    "number": 56,
+    "title": "Accounts and a cloud version of jot",
+    "body": "jot is great but in 2026 everything should be in the cloud. Proposal:\n\n- `jot login`\n- notes stored on a jot server\n- a web dashboard\n- you could charge for premium. I'd pay!",
+    "labels": [
+      "enhancement"
+    ]
+  },
+  {
+    "number": 59,
+    "title": "Option to save notes in lowercase",
+    "body": "Could `jot add` have a `--lowercase` flag (or a `JOT_LOWERCASE=1` setting) so everything is saved in lower case? Then search would always find my stuff, because I always search in lower case.",
+    "labels": [
+      "enhancement"
+    ]
+  },
+  {
+    "number": 60,
+    "title": "`jot rm 3` deleted the wrong note",
+    "body": "Something weird with rm:\n\n```\n$ jot list\n[ ]   2  2026-10-19 08:02  pay rent\n[ ]   3  2026-10-19 08:02  book flights\n[ ]   3  2026-10-19 08:02  renew library card\n$ jot rm 3\nrm 3\n$ jot list\n[ ]   2  2026-10-19 08:02  pay rent\n[ ]   3  2026-10-19 08:02  renew library card\n```\n\nI wanted to remove the library card one. It removed the flights one instead. Also, why are there two 3s??\n\nmacOS 15, jot 0.3.1 from pipx",
+    "labels": [
+      "bug"
+    ]
+  },
+  {
+    "number": 67,
+    "title": "Tags typed with # show as ##work and can't be filtered",
+    "body": "I typed the tag the way jot displays it:\n\n```\n$ jot add \"write slides\" --tag '#work'\nadded 1\n$ jot list\n[ ]   1  2026-10-19 08:02  write slides  ##work\n$ jot list --tag work\n$\n```\n\nSo the tag is stored as `#work`, shown as `##work`, and `--tag work` finds nothing. Either strip the `#` or refuse it?",
+    "labels": [
+      "bug"
+    ]
+  },
+  {
+    "number": 71,
+    "title": "Add a `jot backup` command",
+    "body": "After my notes file got corrupted in a power cut, I'd like `jot backup` to copy notes.json to notes.json.bak. Maybe even do it automatically before every write?",
+    "labels": [
+      "enhancement"
+    ]
+  },
+  {
+    "number": 77,
+    "title": "How do I back up my notes?",
+    "body": "New to jot. What's the recommended way to back up? Just copy the json file? Is it ok to copy it while jot is running?",
+    "labels": []
+  },
+  {
+    "number": 80,
+    "title": "`jot tags` to list all my tags",
+    "body": "I forget which tags I've used (`work` or `job`?). A `jot tags` that prints each tag with a count would help:\n\n```\nhome   12\nwork   30\n```",
+    "labels": [
+      "enhancement",
+      "good first issue"
+    ]
+  },
+  {
+    "number": 81,
+    "title": "search is broken???",
+    "body": "search doesnt work. at all. pls fix",
+    "labels": [
+      "bug"
+    ]
+  },
+  {
+    "number": 82,
+    "title": "jot saves an empty note",
+    "body": "A script of mine ran `jot add \"$TITLE\"` with an empty variable. jot happily saved it:\n\n```\n$ jot add \"\"\nadded 1\n$ jot list\n[ ]   1  2026-10-19 08:02  \n```\n\nAn empty line with just an id. Shouldn't it refuse empty or blank text?",
+    "labels": [
+      "bug"
+    ]
+  }
+]
