@@ -10,7 +10,7 @@ from typing import Iterator
 from factory.board import BUILDING, NEEDS_YOU, Board
 from factory.config import Config
 from factory.git import Repo
-from factory.policy import Change, docs_only, risks, test_files
+from factory.policy import Change, docs_only, risks, test_edits, test_files
 from factory.shell import CommandError, Result, run_script
 
 LOGS = ".factory/log"
@@ -60,6 +60,14 @@ class Gate:
         found = risks(changes, self.config)
         if found:
             raise Refused("a person should look first:\n- " + "\n- ".join(found), NEEDS_YOU)
+
+        edited = test_edits(changes, self.config)
+        if edited:
+            raise Refused(
+                f"the change edits existing tests ({', '.join(edited)}): put them back and add new tests instead. "
+                f"If the issue itself changes what an existing test expects, run: cc-factory park {n} \"<why>\"",
+                BUILDING,
+            )
 
         self._base_green(n, base)
         proof = self._proof(n, base, head, changes)

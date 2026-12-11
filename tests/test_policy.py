@@ -1,7 +1,7 @@
 import unittest
 
 from factory.config import Config
-from factory.policy import Change, docs_only, matches, risks, test_files
+from factory.policy import Change, docs_only, matches, risks, test_edits, test_files
 
 
 def change(path, status="M", added=5, deleted=0, mode="100644"):
@@ -50,11 +50,12 @@ class TestRisks(unittest.TestCase):
             with self.subTest(path):
                 self.assertTrue(self.risky(change(path)))
 
-    def test_removed_test_line_is_risky(self):
-        self.assertTrue(self.risky(change("tests/test_cli.py", deleted=1)))
-
-    def test_deleted_test_file_is_risky(self):
-        self.assertTrue(self.risky(change("tests/test_cli.py", status="D", added=0)))
+    def test_test_edits_are_for_the_builder_not_a_person(self):
+        self.assertFalse(self.risky(change("tests/test_cli.py", deleted=1)))
+        self.assertTrue(test_edits([change("tests/test_cli.py", deleted=1)], self.config))
+        self.assertTrue(test_edits([change("tests/test_cli.py", status="D", added=0)], self.config))
+        self.assertFalse(test_edits([change("tests/test_cli.py", added=9)], self.config))
+        self.assertFalse(test_edits([change("src/cli.py", deleted=9)], self.config))
 
     def test_removed_source_line_is_not_risky(self):
         self.assertFalse(self.risky(change("src/cli.py", deleted=9)))

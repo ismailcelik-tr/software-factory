@@ -61,6 +61,11 @@ def docs_only(changes: list[Change]) -> bool:
     return bool(changes) and all(matches(c.path, DOC_GLOBS) for c in changes)
 
 
+def test_edits(changes: list[Change], config: Config) -> list[str]:
+    """Test files the change edits or removes lines from: new tests may only be added."""
+    return [c.path for c in changes if is_test(c.path, config) and (c.deleted or c.status == DELETED)]
+
+
 def risks(changes: list[Change], config: Config) -> list[str]:
     """Why a person should look first. Empty: it may merge on its own."""
     found = []
@@ -71,8 +76,6 @@ def risks(changes: list[Change], config: Config) -> list[str]:
             found.append(f"{change.path}: binary file")
         elif matches(change.path, ALWAYS_ASK + config.ask_globs):
             found.append(f"{change.path}: protected path")
-        elif is_test(change.path, config) and (change.deleted or change.status == DELETED):
-            found.append(f"{change.path}: changes or removes existing tests")
 
     total = sum(c.lines for c in changes)
     if total > config.max_lines:

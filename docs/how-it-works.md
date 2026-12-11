@@ -34,7 +34,7 @@ Everything lives in the project, under `.factory/`:
 
 `cc-factory built <n>` (after each build round) and `cc-factory merge <n>` run the same checks, cheapest first:
 
-1. the diff against the base branch is not empty and touches no risky path;
+1. the diff against the base branch is not empty, touches no risky path, and only adds to existing test files;
 2. the base branch itself is green (cached per commit);
 3. the new test files, put onto the old code, fail there;
 4. the change, squashed onto the current base branch, passes every test.

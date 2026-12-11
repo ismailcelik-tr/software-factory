@@ -125,7 +125,13 @@ class Factory:
             card = self.board.card(n)
             if card["lane"] not in OPEN_LANES + (APPROVED,):
                 raise FlowError(f"#{n} is already in {card['lane']}")
-            self.board.move(n, APPROVED, approval=self.host.approve(n, issue), title=issue["title"])
+            approval = self.host.approve(n, issue)
+            if card["lane"] == NEEDS_YOU and card.get("worktree") and Path(card["worktree"]).exists():
+                # A person looked and sends the work back: keep the branch, start the rounds again.
+                self.board.move(n, BUILDING, approval=approval, title=issue["title"], rounds=[], reviews={},
+                                resumed=True, note="sent back by a person")
+                continue
+            self.board.move(n, APPROVED, approval=approval, title=issue["title"])
         self.board.save()
         return numbers
 
@@ -134,7 +140,8 @@ class Factory:
             return None
         self.host.refresh()
         for card in self.board.cards():
-            if card["lane"] == APPROVED and not self.host.unapproved(card["n"], card):
+            waiting = card["lane"] == APPROVED or (card["lane"] == BUILDING and card.get("resumed"))
+            if waiting and not self.host.unapproved(card["n"], card):
                 return {**card, "body": (self.host.issue(card["n"]) or {}).get("body", "")}
         return None
 
@@ -187,6 +194,7 @@ class Factory:
         if not self.repo.is_clean(tree):
             raise FlowError(f"commit or remove the changes in {tree} first")
 
+        card.pop("resumed", None)
         rounds = card.setdefault("rounds", [])
         rounds.append({"n": len(rounds) + 1, "head": self.repo.sha(card["branch"]), "reply": reply.strip(), "at": now()})
         if len(rounds) > self.config.max_rounds:

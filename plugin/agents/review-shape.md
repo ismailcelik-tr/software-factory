@@ -27,6 +27,6 @@ cc-factory verdict N shape GREEN --notes - <<'NOTES'
 NOTES
 ```
 
-Use `CHANGES` instead of `GREEN` when any note is blocking. Then reply with the verdict and the notes.
+Use `CHANGES` instead of `GREEN` when any note is blocking. Your review counts only once that command has run: a verdict in your reply alone is no review. Then reply with the verdict and the notes.
 
 Never: push, merge, call `gh`, or run `cc-factory` commands other than `show` and `verdict`.

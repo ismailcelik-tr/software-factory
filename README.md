@@ -57,9 +57,9 @@ Claude proposes. Only `cc-factory` merges, and only when every one of these hold
 |---|---|---|
 | 1 | A person approved the issue, and its text has not changed since | Needs you |
 | 2 | Every reviewer (correctness, shape, security) said GREEN on this commit | Back to review |
-| 3 | The new tests **fail on the old code** and pass with the change | Back to the builder |
+| 3 | The new tests **fail on the old code** and pass with the change; existing tests are left as they were | Back to the builder |
 | 4 | All tests pass on the change merged into the current base branch | Back to the builder |
-| 5 | No risky path: CI files, `.claude/`, `.factory/`, sign-in and secrets, migrations, dependency files, test config, removed tests, more than 400 changed lines | Needs you |
+| 5 | No risky path: CI files, `.claude/`, `.factory/`, sign-in and secrets, migrations, dependency files, test config, more than 400 changed lines | Needs you |
 | 6 | Pull request mode: the project's CI is green; the merge is pinned to the tested commit and never uses `--admin` | Back to the builder / Needs you |
 
 After a merge the base branch is tested again. If it went red, the factory reverts the merge and stops the line until a person runs `/factory:resume`. The rules are read from the base branch, so a branch cannot loosen its own.
@@ -80,7 +80,8 @@ You also need Python 3.9+, git, and for pull request mode the [GitHub CLI](https
 /factory:setup           finds your test command, writes .factory/config.json, asks before committing it
 /factory:allow-merge     lets the factory merge here, for you only (see below)
 /factory:triage          sorts the open issues
-/factory:approve 12 14   says yes to what should be built (or add the `factory` label on GitHub)
+/factory:approve 12 14   says yes to what should be built (or add the `factory` label on GitHub);
+                         on a card in Needs you, it hands the work back to the builder
 /factory:run             builds, reviews and merges the approved issues
 /factory-board           opens the live board beside the chat
 ```

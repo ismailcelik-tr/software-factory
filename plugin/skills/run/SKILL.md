@@ -14,7 +14,7 @@ You are the conductor. You never write or review code yourself: agents do that, 
 ## For each issue
 
 1. `cc-factory next`. Nothing approved: report and stop. Otherwise note N.
-2. `cc-factory start N`. Its JSON holds the worktree path WT and the lane.
+2. If the card's lane is `building`, a person sent it back: WT is its `worktree`, go to step 4. Otherwise `cc-factory start N`; its JSON holds the worktree path WT and the lane.
 3. Lane `proving` (a bug): start the `factory:reproducer` agent with "Issue N, worktree WT". Then `cc-factory show N`. If the lane is now `needs_you`, report it and go to the next issue.
 4. Start the `factory:builder` agent with "Issue N, worktree WT". It commits and runs `cc-factory built N` itself. Then `cc-factory show N`:
    - lane `review`: go on;

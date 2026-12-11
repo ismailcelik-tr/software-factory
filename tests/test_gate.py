@@ -99,9 +99,17 @@ class TestFastGate(GateCase):
     def test_red_tests(self):
         self.assertFastRefused({"calc.py": BROKEN, "tests/test_calc.py": NEW_TEST}, "fail", BUILDING)
 
-    def test_removed_test(self):
+    def test_changed_existing_test_goes_back_to_the_builder(self):
         renamed = NEW_TEST.replace("test_zero", "test_nil")
-        self.assertFastRefused({"calc.py": FIXED, "tests/test_calc.py": renamed}, "existing tests", NEEDS_YOU)
+        outcome = self.assertFastRefused({"calc.py": FIXED, "tests/test_calc.py": renamed}, "existing tests", BUILDING)
+        self.assertIn("cc-factory park", outcome.message)
+
+    def test_put_back_test_passes_the_next_round(self):
+        renamed = NEW_TEST.replace("test_zero", "test_nil")
+        self.project.ready({"calc.py": FIXED, "tests/test_calc.py": renamed})
+        self.project.write({"tests/test_calc.py": NEW_TEST}, cwd=self.project.tree)
+        self.project.commit("put it back", cwd=self.project.tree)
+        self.assertTrue(self.project.factory().built(1).ok)
 
     def test_ci_file(self):
         self.assertFastRefused({**FIX, ".github/workflows/ci.yml": "on: push\n"}, ".github/workflows/ci.yml", NEEDS_YOU)
@@ -242,6 +250,26 @@ class TestRounds(GateCase):
         self.project.factory().approve([1])
         self.project.build(FIX)
         self.assertRaises(FlowError, self.project.factory().verdict, 1, "vibes", "GREEN", "")
+
+
+class TestSentBack(GateCase):
+    def test_approving_a_parked_card_hands_the_work_back(self):
+        self.project.ready({**FIX, ".github/workflows/ci.yml": "on: push\n"})
+        self.assertEqual(self.lane(), NEEDS_YOU)
+        before = self.project.git("rev-parse", "factory/1")
+
+        self.project.factory().approve([1])
+        card = self.project.factory().next()
+        self.assertEqual((card["n"], card["lane"]), (1, BUILDING))
+        self.assertEqual(self.project.git("rev-parse", "factory/1"), before)
+        self.assertEqual(self.project.factory().card(1)["rounds"], [])
+
+    def test_the_conductor_need_not_start_it_again(self):
+        self.project.ready({**FIX, ".github/workflows/ci.yml": "on: push\n"})
+        self.project.factory().approve([1])
+        self.project.write({".github/workflows/ci.yml": None}, cwd=self.project.tree)
+        self.project.commit("drop the workflow", cwd=self.project.tree)
+        self.assertTrue(self.project.factory().built(1).ok)
 
 
 class TestStart(GateCase):
