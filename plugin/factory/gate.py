@@ -59,7 +59,7 @@ class Gate:
 
         found = risks(changes, self.config)
         if found:
-            raise Refused("a person should look first:\n- " + "\n- ".join(found), NEEDS_YOU)
+            raise Refused("a person should look first: " + "; ".join(found), NEEDS_YOU)
 
         edited = test_edits(changes, self.config)
         if edited:
