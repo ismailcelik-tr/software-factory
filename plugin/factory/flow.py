@@ -233,6 +233,9 @@ class Factory:
         if verdict == CHANGES:
             stuck = len(card["rounds"]) >= self.config.max_rounds
             self.board.move(n, NEEDS_YOU if stuck else BUILDING, note=f"{lens} asked for changes")
+        elif card["lane"] == REVIEW:
+            waiting = [name for name in self.config.reviewers if card["reviews"].get(name, {}).get("sha") != head]
+            card["note"] = "waiting for review: " + ", ".join(waiting) if waiting else "every reviewer said GREEN: ready to merge"
         self.board.save()
         return card
 

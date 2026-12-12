@@ -249,6 +249,10 @@ class TestRounds(GateCase):
         self.project.review()
         self.assertTrue(self.project.factory().merge(1).ok)
 
+    def test_note_says_ready_once_every_reviewer_is_green(self):
+        self.project.ready()
+        self.assertIn("ready to merge", self.project.factory().card(1)["note"])
+
     def test_verdict_needs_a_clean_worktree(self):
         self.project.factory().approve([1])
         self.project.build(FIX)
