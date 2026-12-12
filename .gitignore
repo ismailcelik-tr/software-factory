@@ -1,3 +1,7 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# Written by Claude Code when it loads the plugin
+plugin/tsconfig.json
+plugin/.claude-plugin/types/

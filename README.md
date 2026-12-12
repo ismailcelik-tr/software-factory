@@ -8,6 +8,10 @@ It runs on Claude models through Claude Code. Its merge decisions come from a pl
 
 ## How it works
 
+![The factory line: each station sits in the column of whoever decides there: you, the Claude agents, or cc-factory](docs/images/factory-line.svg)
+
+The same line as a diagram:
+
 ```mermaid
 flowchart LR
     I[Open issues] --> T["Triage<br/>good problem? · five whys · smallest fix"]
@@ -51,6 +55,8 @@ sequenceDiagram
     Gate->>Git: revert and stop until you /factory:resume
 ```
 
+![The merge gate: six checks that must all pass before cc-factory merges](docs/images/merge-gate.svg)
+
 Claude proposes. Only `cc-factory` merges, and only when every one of these holds on the exact commit being merged:
 
 | # | Check | Fails to |
@@ -63,6 +69,16 @@ Claude proposes. Only `cc-factory` merges, and only when every one of these hold
 | 6 | Pull request mode: the project's CI is green; the merge is pinned to the tested commit and never uses `--admin` | Back to the builder / Needs you |
 
 After a merge the base branch is tested again. If it went red, the factory reverts the merge and stops the line until a person runs `/factory:resume`. The rules are read from the base branch, so a branch cannot loosen its own.
+
+## What it looks like
+
+The board beside the chat in Claude Code (`/factory-board`), during a real run of the workshop: one issue in review, its three reviewers reporting in.
+
+![The factory board panel in Claude Code](docs/images/board-panel.svg)
+
+Every merge carries its review record: who approved it, what proved it, and what each reviewer said, including the notes that did not block.
+
+![A merge commit with its factory record](docs/images/review-record.svg)
 
 ## Install
 
