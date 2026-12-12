@@ -1,4 +1,4 @@
-# Claude Code Software Factory
+# Software Factory
 
 A [Claude Code](https://code.claude.com) plugin that runs a small software factory on your own repository. It sorts your issues, proves each bug, builds the fix, has three reviewers check it, and **merges on its own** once every check passes. You decide what gets built. The checks decide what gets merged.
 

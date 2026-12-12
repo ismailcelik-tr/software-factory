@@ -1,7 +1,7 @@
 {
   "name": "software-factory",
   "owner": { "name": "İsmail Çelik", "url": "https://github.com/ismailcelik-tr" },
-  "description": "Claude Code Software Factory",
+  "description": "Software Factory",
   "plugins": [
     {
       "name": "factory",

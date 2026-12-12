@@ -193,7 +193,7 @@ def cmd_allow_merge(args) -> int:
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="cc-factory", description="Claude Code Software Factory")
+    parser = argparse.ArgumentParser(prog="cc-factory", description="Software Factory")
     sub = parser.add_subparsers(dest="command", required=True)
 
     def add(name, func, help):
