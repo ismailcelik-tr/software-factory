@@ -9,8 +9,8 @@ About an hour. You copy a tiny notes CLI, `jot`, with 26 realistic issues, and l
 - The plugin, installed once (see the main [README](../README.md#install)).
 
 ```bash
-git clone https://github.com/ismailcelik-tr/claude-code-software-factory.git
-./claude-code-software-factory/workshop/start.sh ~/jot-factory
+git clone https://github.com/ismailcelik-tr/software-factory.git
+./software-factory/workshop/start.sh ~/jot-factory
 cd ~/jot-factory && claude
 ```
 

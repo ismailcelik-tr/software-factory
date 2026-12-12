@@ -69,7 +69,7 @@ After a merge the base branch is tested again. If it went red, the factory rever
 In Claude Code, version 2.1.287 or newer:
 
 ```
-/plugin install factory --marketplace ismailcelik-tr/claude-code-software-factory
+/plugin install factory --marketplace ismailcelik-tr/software-factory
 ```
 
 You also need Python 3.9+, git, and for pull request mode the [GitHub CLI](https://cli.github.com) signed in (`gh auth login`). macOS, Linux and WSL are supported; native Windows is untested.
