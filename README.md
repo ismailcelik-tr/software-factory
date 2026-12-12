@@ -153,6 +153,8 @@ claude plugin test plugin                    # the board panel
 claude --plugin-dir ./plugin                 # try your changes
 ```
 
+To release, raise `version` in `plugin/.claude-plugin/plugin.json` and tag it (`v0.2.0`). Installed copies update only when that version changes.
+
 How the pieces fit: [docs/how-it-works.md](docs/how-it-works.md).
 
 ## License
