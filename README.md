@@ -4,6 +4,8 @@ A [Claude Code](https://code.claude.com) plugin that runs a small software facto
 
 It runs on Claude models through Claude Code. Its merge decisions come from a plain Python program with tests, not from a model.
 
+> An independent project, not made or endorsed by Anthropic.
+
 ## How it works
 
 ```mermaid
