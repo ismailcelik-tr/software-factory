@@ -4,8 +4,6 @@ A [Claude Code](https://code.claude.com) plugin that runs a small software facto
 
 It runs on Claude models through Claude Code. Its merge decisions come from a plain Python program with tests, not from a model.
 
-> An independent project, not made or endorsed by Anthropic. Inspired by the Kiro Crew workshop [sample-kiro-crew-app-workshop](https://github.com/kirodotdev-labs/sample-kiro-crew-app-workshop) and the talk *Ship More as a Team of One*. See [NOTICE.md](NOTICE.md).
-
 ## How it works
 
 ```mermaid
@@ -141,4 +139,4 @@ How the pieces fit: [docs/how-it-works.md](docs/how-it-works.md).
 
 ## License
 
-MIT. Parts adapted from the Kiro Crew workshop are MIT-0; see [NOTICE.md](NOTICE.md).
+MIT. See [LICENSE](LICENSE).

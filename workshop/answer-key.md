@@ -2,7 +2,7 @@
 
 What a good triage of the 26 workshop issues looks like. Wording does not matter, and an argued, different verdict on a small feature is worth discussing. Open this only after `/factory:triage` has finished: the factory must not read it.
 
-Issue numbers are the original ones from the source workshop, so they have gaps.
+The issue numbers have gaps: these 26 are taken from a larger set.
 
 ## Counts
 
