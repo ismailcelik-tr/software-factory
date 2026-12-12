@@ -188,7 +188,7 @@ class Factory:
     def built(self, n: int, reply: str = "") -> Outcome:
         """The builder is done with a round: run the cheap checks before any reviewer."""
         card = self.card(n)
-        if card["lane"] != BUILDING:
+        if card["lane"] not in (BUILDING, REVIEW):
             raise FlowError(f"#{n} is not being built")
         tree = Path(card["worktree"])
         if not self.repo.is_clean(tree):

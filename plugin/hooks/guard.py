@@ -2,7 +2,9 @@
 """Guard hooks for a factory project.
 
 PreToolUse: keeps each role to its own commands.
-SubagentStop (argument "stop"): a reviewer may not stop before recording its verdict.
+SubagentStop (argument "stop") and the SubagentHandback tool: a reviewer may not
+end before recording its verdict. This build discards a Stop block once the
+agent has handed back, so the hand-back itself is refused, once per agent.
 
 A seatbelt, not a vault: it reads command text, so a determined rewrite can
 get past it. The merge gate in cc-factory does not rely on it.
@@ -18,6 +20,8 @@ from pathlib import Path
 CONFIG = Path(".factory") / "config.json"
 BOARD = Path(".factory") / "board.json"
 REVIEW_LANE = "review"
+HANDBACK = "SubagentHandback"
+MARKS = Path(".factory") / "log"
 FACTORY_AGENT = "factory:"
 REVIEWER = "factory:review-"
 FILE_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
@@ -80,19 +84,36 @@ def unrecorded(board: dict, lens: str) -> list[int]:
     return sorted(missing)
 
 
-def _stop(event: dict, project: Path) -> dict | None:
-    agent = event.get("agent_type") or ""
-    if not agent.startswith(REVIEWER) or event.get("stop_hook_active"):
+def _missing(agent: str, project: Path) -> str | None:
+    """What a reviewer must do before it ends, or None."""
+    if not agent.startswith(REVIEWER) or not (project / BOARD).exists():
         return None
     lens = agent[len(REVIEWER):]
     missing = unrecorded(json.loads((project / BOARD).read_text(encoding="utf-8")), lens)
     if not missing:
         return None
     n = missing[0]
-    return {"decision": "block", "reason": (
-        f"Your review of #{n} is not recorded, so it does not count. Run: "
-        f"cc-factory verdict {n} {lens} GREEN --notes - (or CHANGES), with your numbered notes on stdin."
-    )}
+    return (f"Your review of #{n} is not recorded, so it does not count. Run: "
+            f"cc-factory verdict {n} {lens} GREEN --notes - (or CHANGES), with your numbered notes on stdin.")
+
+
+def _stop(event: dict, project: Path) -> dict | None:
+    if event.get("stop_hook_active"):
+        return None
+    reason = _missing(event.get("agent_type") or "", project)
+    return {"decision": "block", "reason": reason} if reason else None
+
+
+def _handback(event: dict, project: Path) -> tuple[str, str] | None:
+    reason = _missing(event.get("agent_type") or "", project)
+    if not reason:
+        return None
+    mark = project / MARKS / f"handback-{event.get('agent_id', 'main')}"
+    if mark.exists():
+        return None
+    mark.parent.mkdir(parents=True, exist_ok=True)
+    mark.write_text("")
+    return "deny", reason
 
 
 def _project(cwd: str) -> Path | None:
@@ -119,7 +140,10 @@ def main() -> int:
                 print(json.dumps(block))
             return 0
         agent = event.get("agent_type") if event.get("agent_id") else None
-        found = decide(event.get("tool_name", ""), event.get("tool_input") or {}, agent, base)
+        if event.get("tool_name") == HANDBACK:
+            found = _handback(event, project) if agent else None
+        else:
+            found = decide(event.get("tool_name", ""), event.get("tool_input") or {}, agent, base)
     except (OSError, ValueError, AttributeError):
         return 0
 

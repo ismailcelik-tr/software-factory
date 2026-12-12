@@ -139,3 +139,34 @@ class TestStopHook(unittest.TestCase):
 
     def test_other_agents_stop_freely(self):
         self.assertEqual(self.run_stop({"agent_type": "factory:builder"}, board()), "")
+
+
+class TestHandback(unittest.TestCase):
+    """Subagents end by calling SubagentHandback; a Stop block after it is discarded."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        root = Path(self.tmp.name)
+        (root / ".factory").mkdir()
+        (root / ".factory/config.json").write_text("{}")
+        (root / ".factory/board.json").write_text(json.dumps(board()))
+
+    def hand_back(self, agent="factory:review-shape", agent_id="a1"):
+        event = {"cwd": self.tmp.name, "tool_name": "SubagentHandback", "tool_input": {"message": "GREEN"},
+                 "agent_type": agent, "agent_id": agent_id}
+        done = subprocess.run([sys.executable, str(GUARD)], text=True, stdout=subprocess.PIPE, input=json.dumps(event))
+        return json.loads(done.stdout)["hookSpecificOutput"] if done.stdout else None
+
+    def test_first_hand_back_without_a_verdict_is_refused(self):
+        decision = self.hand_back()
+        self.assertEqual(decision["permissionDecision"], "deny")
+        self.assertIn("cc-factory verdict 2 shape", decision["permissionDecisionReason"])
+
+    def test_second_hand_back_goes_through(self):
+        self.hand_back()
+        self.assertIsNone(self.hand_back())
+        self.assertIsNotNone(self.hand_back(agent_id="a2"))
+
+    def test_builders_hand_back_freely(self):
+        self.assertIsNone(self.hand_back(agent="factory:builder"))

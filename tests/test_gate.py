@@ -240,6 +240,15 @@ class TestRounds(GateCase):
         self.project.factory().verdict(1, "correctness", "CHANGES", "1. blocking: two")
         self.assertEqual(self.lane(), NEEDS_YOU)
 
+    def test_a_commit_after_built_starts_a_new_round(self):
+        self.project.factory().approve([1])
+        self.project.build(FIX)
+        self.project.write({"calc.py": FIXED + "# tidy\n"}, cwd=self.project.tree)
+        self.project.commit("tidy", cwd=self.project.tree)
+        self.assertTrue(self.project.factory().built(1).ok)
+        self.project.review()
+        self.assertTrue(self.project.factory().merge(1).ok)
+
     def test_verdict_needs_a_clean_worktree(self):
         self.project.factory().approve([1])
         self.project.build(FIX)
